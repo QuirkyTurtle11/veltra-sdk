@@ -42,7 +42,7 @@ const history = await client.getHistory({ address, chain: 'solana' })
 // history: { wallet, complete, tradeCount, firstTrade, trades: Trade[] }
 ```
 
-If `complete` is `false`, the wallet is large and still indexing — call again shortly for the rest.
+If `complete` is `false`, the wallet is large and still indexing. Call again shortly for the rest.
 
 ### Stream it (process trades as they arrive)
 
@@ -67,7 +67,7 @@ do {
 
 ### Multichain
 
-Pass `chain` to any history call — Solana (default), every major EVM chain, and Tron:
+Pass `chain` to any history call: Solana (default), every major EVM chain, and Tron:
 
 ```ts
 await client.getHistory({ address: '0x...', chain: 'ethereum' })
