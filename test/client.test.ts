@@ -95,6 +95,6 @@ test('a non-ok response throws a typed VeltraError', async () => {
 test('chain is passed through as a query param', async () => {
   const { fn, calls } = stubFetch(new Response(JSON.stringify({ wallet: 'W', complete: true, tradeCount: 0, pageSize: 1, totalPages: 0, trades: [] }), { status: 200 }))
   const client = new Veltra({ apiKey: 'k', fetch: fn })
-  await client.getPage({ address: 'W', chain: 'ethereum', limit: 1 })
-  assert.match(calls[0], /chain=ethereum/)
+  await client.getPage({ address: 'W', chain: 'eth', limit: 1 })
+  assert.match(calls[0], /chain=eth/)
 })

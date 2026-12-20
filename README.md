@@ -38,7 +38,7 @@ const { Veltra } = await import('@veltradata/sdk')
 ### Get a wallet's full history
 
 ```ts
-const history = await client.getHistory({ address, chain: 'solana' })
+const history = await client.getHistory({ address, chain: 'sol' })
 // history: { wallet, complete, tradeCount, firstTrade, trades: Trade[] }
 ```
 
@@ -67,10 +67,10 @@ do {
 
 ### Multichain
 
-Pass `chain` to any history call: Solana (default), every major EVM chain, and Tron:
+Pass `chain` to any history call, using the API's chain ids: `sol` (default), `eth`, `base`, `bsc`, `tron`, `hyperevm`, `monad` or `robinhood`:
 
 ```ts
-await client.getHistory({ address: '0x...', chain: 'ethereum' })
+await client.getHistory({ address: '0x...', chain: 'eth' })
 ```
 
 ## Each trade

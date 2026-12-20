@@ -61,7 +61,7 @@ export interface VeltraOptions {
 export interface HistoryOptions {
   /** The wallet address. */
   address: string
-  /** Chain to query. Defaults to "solana". */
+  /** Chain id to query: sol (default), eth, base, bsc, tron, hyperevm, monad or robinhood. */
   chain?: string
   /** Resume a previously interrupted stream/pagination from its last cursor. */
   cursor?: string
