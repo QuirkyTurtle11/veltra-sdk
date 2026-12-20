@@ -1,7 +1,7 @@
 # veltra-sdk
 
-[![npm version](https://img.shields.io/npm/v/veltra-sdk.svg)](https://www.npmjs.com/package/veltra-sdk)
-[![license](https://img.shields.io/npm/l/veltra-sdk.svg)](./LICENSE)
+[![npm version](https://img.shields.io/npm/v/@veltradata/sdk.svg)](https://www.npmjs.com/package/@veltradata/sdk)
+[![license](https://img.shields.io/npm/l/@veltradata/sdk.svg)](./LICENSE)
 
 The official TypeScript client for the [Veltra](https://veltradata.io) wallet trade-history
 API. Give it a wallet, get that wallet's complete buy/sell history: typed, streaming, and
@@ -9,7 +9,7 @@ multichain, without hand-rolling HTTP, NDJSON parsing, pagination, or error hand
 runtime dependencies.
 
 ```ts
-import { Veltra } from 'veltra-sdk'
+import { Veltra } from '@veltradata/sdk'
 
 const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
 
@@ -20,7 +20,7 @@ console.log(`${tradeCount} trades`)
 ## Install
 
 ```bash
-npm install veltra-sdk
+npm install @veltradata/sdk
 ```
 
 Requires Node.js 18+ (uses the built-in `fetch`). Get an API key at
@@ -30,7 +30,7 @@ This package is ESM-only. Use `import` as shown above. From a CommonJS project, 
 dynamic import instead:
 
 ```js
-const { Veltra } = await import('veltra-sdk')
+const { Veltra } = await import('@veltradata/sdk')
 ```
 
 ## Usage
@@ -93,7 +93,7 @@ interface Trade {
 Non-2xx responses throw a typed `VeltraError`:
 
 ```ts
-import { VeltraError } from 'veltra-sdk'
+import { VeltraError } from '@veltradata/sdk'
 
 try {
   await client.getHistory({ address })
@@ -125,8 +125,8 @@ new Veltra({
 
 - [API documentation](https://veltradata.io/docs)
 - [Pricing](https://veltradata.io/docs/pricing) (100,000 trades free, no card)
-- [veltra-cli](https://github.com/QuirkyTurtle11/veltra-cli) for the same API from a terminal
-- [veltra-mcp](https://github.com/QuirkyTurtle11/veltra-mcp) to give an AI assistant the same access
+- [@veltradata/cli](https://github.com/QuirkyTurtle11/veltra-cli) for the same API from a terminal
+- [@veltradata/mcp](https://github.com/QuirkyTurtle11/veltra-mcp) to give an AI assistant the same access
 - [veltra-examples](https://github.com/QuirkyTurtle11/veltra-examples) for runnable projects built on this SDK
 
 ## Contributing
@@ -141,7 +141,7 @@ npm run build
 ```
 
 To try local changes against a real project without publishing, `npm link` here and then
-`npm link veltra-sdk` in the consuming project.
+`npm link @veltradata/sdk` in the consuming project.
 
 ## License
 

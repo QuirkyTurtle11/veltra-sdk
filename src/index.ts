@@ -1,5 +1,5 @@
 /**
- * veltra-sdk — official TypeScript client for the Veltra wallet trade-history API.
+ * @veltradata/sdk — official TypeScript client for the Veltra wallet trade-history API.
  */
 
 export { Veltra } from './client.js'
