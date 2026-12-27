@@ -1,4 +1,18 @@
 {
+  "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/quirkyturtle11/veltra-sdk",
-  "public_key": "pk_P0fCEvoCHxq6uUU8C4BU8"
+  "public_key": "pk_P0fCEvoCHxq6uUU8C4BU8",
+  "projectTitle": "Veltra SDK",
+  "description": "TypeScript client for the Veltra wallet trade-history API: every buy and sell a wallet has made, on Solana, Ethereum, Base, BSC, Tron and more.",
+  "folders": [
+    "docs"
+  ],
+  "rules": [
+    "Install and import from @veltradata/sdk. It is ESM only and needs Node.js 18 or newer.",
+    "Keep the API key on the server, never in browser code.",
+    "amountSol is in the chain's native token, not always SOL: BNB on bsc, ETH on eth and base, USDC on arc. It can be null.",
+    "When paging, stop when cursor is absent, not when a page is shorter than limit.",
+    "Group trades by tokenMint, not token. Symbols can collide.",
+    "Chain ids are sol, eth, base, bsc, tron, hyperevm, monad, robinhood, arc, xlayer and megaeth. Names like solana or ethereum are rejected."
+  ]
 }

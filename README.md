@@ -13,8 +13,8 @@ import { Veltra } from '@veltradata/sdk'
 
 const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
 
-const { trades, tradeCount } = await client.getHistory({ address })
-console.log(`${tradeCount} trades`)
+const { trades, tradeCount } = await client.getHistory({ address: 'WALLET_ADDRESS' })
+console.log(`${tradeCount} trades, newest:`, trades[0])
 ```
 
 ## Install
@@ -33,93 +33,14 @@ dynamic import instead:
 const { Veltra } = await import('@veltradata/sdk')
 ```
 
-## Usage
+## Guides
 
-### Get a wallet's full history
-
-```ts
-const history = await client.getHistory({ address, chain: 'sol' })
-// history: { wallet, complete, tradeCount, firstTrade, trades: Trade[] }
-```
-
-If `complete` is `false`, the wallet is large and still indexing. Call again shortly for the rest.
-
-### Stream it (process trades as they arrive)
-
-```ts
-for await (const trade of client.streamHistory({ address })) {
-  console.log(trade.signature, trade.side, trade.amountSol)
-}
-```
-
-`streamHistory` is an async generator: it yields each `Trade` and returns the final summary.
-
-### Paginate
-
-```ts
-let cursor: string | undefined
-do {
-  const page = await client.getPage({ address, limit: 1000, cursor })
-  handle(page.trades)
-  cursor = page.cursor // absent once complete
-} while (cursor)
-```
-
-### Multichain
-
-Pass `chain` to any history call, using the API's chain ids: `sol` (default), `eth`, `base`, `bsc`, `tron`, `hyperevm`, `monad`, `robinhood`, `arc`, `xlayer` or `megaeth`:
-
-```ts
-await client.getHistory({ address: '0x...', chain: 'eth' })
-```
-
-## Each trade
-
-```ts
-interface Trade {
-  signature: string
-  side: 'buy' | 'sell'
-  token: string
-  tokenMint: string | null // stable per-token key (symbols collide)
-  amountSol: number | null // value in the chain's native token (SOL, ETH, BNB...)
-  amount: number | null // token quantity
-  dex: string
-  blockTime: string | null
-}
-```
-
-## Errors
-
-Non-2xx responses throw a typed `VeltraError`:
-
-```ts
-import { VeltraError } from '@veltradata/sdk'
-
-try {
-  await client.getHistory({ address })
-} catch (err) {
-  if (err instanceof VeltraError) {
-    console.error(err.status, err.code, err.message) // e.g. 401 INVALID_SESSION
-  }
-}
-```
-
-| Status | Meaning |
-| --- | --- |
-| 400 | Bad request (e.g. malformed address) |
-| 401 | Missing or invalid API key |
-| 402 | Plan quota exhausted |
-| 429 | Rate limited |
-
-## Configuration
-
-```ts
-new Veltra({
-  apiKey: '...',
-  baseUrl: 'https://veltradata.io', // override if needed
-  fetch: customFetch, // inject a proxy or a mock (defaults to global fetch)
-})
-```
+- [Quickstart](./docs/quickstart.mdx)
+- [Full history](./docs/full-history.mdx): fetch everything, or stream a large wallet
+- [Pages](./docs/pages.mdx): newest trades, paging, polling for new ones
+- [Chains and trade values](./docs/chains-and-values.mdx): the 11 chains and what each field means
+- [Errors and retries](./docs/errors.mdx)
+- [Reference](./docs/reference.mdx)
 
 ## More
 

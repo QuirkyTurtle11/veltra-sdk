@@ -1,0 +1,68 @@
+{
+  "$schema": "https://context7.com/schema/docs7.json",
+  "theme": "mint",
+  "name": "Veltra SDK",
+  "description": "TypeScript client for complete wallet trade history on Solana, Ethereum, Base, BSC, Tron and more.",
+  "colors": {
+    "primary": "#EA5822",
+    "light": "#F2854F",
+    "dark": "#C2410C"
+  },
+  "logo": "/logo.svg",
+  "favicon": "/logo.svg",
+  "appearance": {
+    "default": "dark"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Start here",
+        "pages": [
+          "index",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "full-history",
+          "pages",
+          "chains-and-values",
+          "errors"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference"
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "API docs",
+        "href": "https://veltradata.io/docs"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/QuirkyTurtle11/veltra-sdk"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Get an API key",
+      "href": "https://veltradata.io/dashboard"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "cursor"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+---
+title: "Quickstart"
+description: "Install the SDK, set a key and fetch a wallet in a few minutes."
+---
+
+## Install
+
+```bash
+npm install @veltradata/sdk
+export VELTRA_API_KEY=your-key
+```
+
+You need Node.js 18 or newer. Create a key in the [dashboard](https://veltradata.io/dashboard).
+
+## Fetch a wallet
+
+```ts
+// history.ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const address = process.argv[2]
+if (!address) throw new Error('Usage: npx tsx history.ts <wallet>')
+
+const page = await client.getPage({ address, limit: 10 })
+for (const t of page.trades) {
+  console.log(t.blockTime, t.side, t.token, t.amountSol ?? 'unknown', 'SOL on', t.dex)
+}
+```
+
+```bash
+npx tsx history.ts WALLET_ADDRESS
+```
+
+## Use it from CommonJS
+
+The package is ESM only. From a CommonJS file, load it with a dynamic import:
+
+```js
+const { Veltra } = await import('@veltradata/sdk')
+```
+
+<Note>
+Keep the key on your server. Anyone who can read it in a browser can spend your trades.
+</Note>

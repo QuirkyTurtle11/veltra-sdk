@@ -1,0 +1,77 @@
+---
+title: "Full history"
+description: "Fetch or stream everything a wallet has traded, including very large wallets."
+---
+
+## Get everything in one array
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const history = await client.getHistory({ address: 'WALLET_ADDRESS' })
+
+console.log(history.tradeCount, 'trades since', history.firstTrade)
+if (!history.complete) console.log('Still being indexed. Ask again shortly for the rest.')
+```
+
+`complete: false` means the wallet is large and is still being read in the background. The trades
+you received are correct, but there are more to come.
+
+## Stream a large wallet
+
+`streamHistory` hands you each trade as it arrives, so you can show progress and avoid holding
+everything in memory:
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+let count = 0
+for await (const trade of client.streamHistory({ address: 'WALLET_ADDRESS' })) {
+  count++
+  if (count % 1000 === 0) console.log(count, 'trades so far, at', trade.blockTime)
+}
+console.log('done:', count)
+```
+
+A `for await` loop drops the summary. To keep it, step through the generator yourself:
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const stream = client.streamHistory({ address: 'WALLET_ADDRESS' })
+let next = await stream.next()
+while (!next.done) {
+  console.log(next.value.signature)
+  next = await stream.next()
+}
+const summary = next.value // { wallet, complete, tradeCount, firstTrade }
+console.log(summary.complete ? 'complete' : 'still indexing')
+```
+
+## Wait for a large wallet to finish
+
+```ts
+import { Veltra, type CollectedHistory } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+async function completeHistory(address: string, attempts = 20): Promise<CollectedHistory> {
+  for (let i = 0; i < attempts; i++) {
+    const history = await client.getHistory({ address })
+    if (history.complete) return history
+    await new Promise((resolve) => setTimeout(resolve, 30_000))
+  }
+  throw new Error('Still indexing, try again later')
+}
+
+const history = await completeHistory('WALLET_ADDRESS')
+console.log(history.trades.length)
+```
+
+Trades you already received are not charged again when you ask a second time.

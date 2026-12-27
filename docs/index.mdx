@@ -1,0 +1,34 @@
+---
+title: "Veltra SDK"
+description: "The TypeScript client for complete wallet trade history on 11 chains."
+---
+
+Give it a wallet address and get back every buy and sell that wallet has made, as typed objects.
+No HTTP, stream parsing or pagination code to write, and no runtime dependencies.
+
+```bash
+npm install @veltradata/sdk
+```
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const { trades, tradeCount } = await client.getHistory({ address: 'WALLET_ADDRESS' })
+console.log(`${tradeCount} trades, newest:`, trades[0])
+```
+
+Get a key at [veltradata.io](https://veltradata.io/dashboard). The first 100,000 trades are free,
+with no card.
+
+## Pick a method
+
+| You want | Use |
+| --- | --- |
+| Every trade in one array | [`getHistory`](/full-history) |
+| To process trades as they arrive | [`streamHistory`](/full-history#stream-a-large-wallet) |
+| Only the newest trades, or one page at a time | [`getPage`](/pages) |
+
+The API is historical. It has no live push, so to follow a wallet, ask for its newest trades again
+on a timer. [Pages](/pages#check-a-wallet-for-new-trades) shows how.

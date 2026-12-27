@@ -1,0 +1,42 @@
+---
+title: "Reference"
+description: "Every method, option and type."
+---
+
+Everything is a named export of `@veltradata/sdk`.
+
+## new Veltra(options)
+
+| Option | Type | Default |
+| --- | --- | --- |
+| `apiKey` | `string` | required. Throws if empty |
+| `baseUrl` | `string` | `https://veltradata.io` |
+| `fetch` | `typeof fetch` | the built-in one. Replace it for a proxy or tests |
+
+## client.getHistory(options)
+
+Resolves to `{ wallet, complete, tradeCount, firstTrade, trades }`.
+
+## client.streamHistory(options)
+
+An async generator. Yields each `Trade`, then returns
+`{ wallet, complete, tradeCount, firstTrade }`.
+
+## client.getPage(options)
+
+Resolves to `{ wallet, complete, tradeCount, pageSize, totalPages, trades, cursor }`. `cursor` is
+missing on the last page, and `totalPages` until `complete` is `true`.
+
+## Request options
+
+| Option | Type | Used by | Meaning |
+| --- | --- | --- | --- |
+| `address` | `string` | all | wallet address |
+| `chain` | `string` | all | [chain id](/chains-and-values), `sol` by default |
+| `cursor` | `string` | all | carry on from an earlier response |
+| `limit` | `number` | `getPage` | trades per page, `100` by default |
+
+## Types
+
+`Trade`, `HistorySummary`, `CollectedHistory`, `HistoryPage`, `VeltraOptions`, `HistoryOptions` and
+`PageOptions` are exported as types. `VeltraError` is a class, so you can use it with `instanceof`.

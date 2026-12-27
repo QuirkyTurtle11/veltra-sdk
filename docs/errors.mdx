@@ -1,0 +1,62 @@
+---
+title: "Errors and retries"
+description: "Handle bad keys, used-up quotas and rate limits."
+---
+
+Any response that is not a success throws a `VeltraError` with `status`, `code`, `message` and
+`requestId`. Include the `requestId` when you contact support.
+
+| Status | Meaning | Retry? |
+| --- | --- | --- |
+| 400 | bad address or unknown chain. The message says which | no |
+| 401 | missing or wrong API key | no |
+| 402 | your plan's trades are used up | no |
+| 429 | more than 30 requests in a minute | yes, after a wait |
+| 500 to 599 | a problem on our side | yes |
+
+The SDK does not retry by itself. This helper retries only what is worth retrying:
+
+```ts
+import { Veltra, VeltraError } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+async function withRetry<T>(run: () => Promise<T>, attempts = 5): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await run()
+    } catch (err) {
+      const status = err instanceof VeltraError ? err.status : 0 // 0: the network failed
+      const retryable = status === 0 || status === 429 || status >= 500
+      if (!retryable || i >= attempts) throw err
+      await new Promise((resolve) => setTimeout(resolve, status === 429 ? 30_000 : 1000 * 2 ** i))
+    }
+  }
+}
+
+try {
+  const page = await withRetry(() => client.getPage({ address: 'WALLET_ADDRESS' }))
+  console.log(page.trades.length)
+} catch (err) {
+  if (err instanceof VeltraError) console.error(err.status, err.code, err.message, err.requestId)
+  else throw err
+}
+```
+
+## Test without the network
+
+Pass your own `fetch` to return a canned response:
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({
+  apiKey: 'test',
+  fetch: async () =>
+    new Response(
+      JSON.stringify({ wallet: 'w', complete: true, tradeCount: 0, pageSize: 100, trades: [] })
+    ),
+})
+const page = await client.getPage({ address: 'w' })
+console.log(page.complete) // true
+```

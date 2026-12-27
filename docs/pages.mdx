@@ -1,0 +1,61 @@
+---
+title: "Pages"
+description: "Fetch the newest trades, walk a wallet page by page, or poll for new ones."
+---
+
+`getPage` returns the newest `limit` trades, 100 by default, plus a `cursor` for the next page. Only
+the trades you ask for count toward your usage.
+
+## Walk every page
+
+```ts
+import { Veltra, type Trade } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const all: Trade[] = []
+let cursor: string | undefined
+do {
+  const page = await client.getPage({ address: 'WALLET_ADDRESS', limit: 1000, cursor })
+  all.push(...page.trades)
+  cursor = page.cursor
+} while (cursor)
+console.log(all.length, 'trades')
+```
+
+<Warning>
+Stop when there is no `cursor`, not when a page is short. While a wallet is being indexed, a page can
+hold fewer trades than your `limit`.
+</Warning>
+
+Send the cursor back exactly as you received it. While `complete` is `false`, `tradeCount` is the
+number of trades found so far and `totalPages` is left out.
+
+## Check a wallet for new trades
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const address = 'WALLET_ADDRESS'
+const seen = new Set<string>()
+let first = true
+
+async function check() {
+  const { trades } = await client.getPage({ address, limit: 50 })
+  for (const t of trades.reverse()) {
+    // One transaction can hold several trades, so the signature alone is not enough.
+    const id = [t.signature, t.tokenMint, t.side, t.amount].join(':')
+    if (seen.has(id)) continue
+    seen.add(id)
+    if (!first) console.log('new trade:', t.side, t.token, t.blockTime)
+  }
+  first = false
+}
+
+await check()
+setInterval(() => check().catch((e) => console.error(e.message)), 30_000)
+```
+
+Keep `limit` above the most trades the wallet could make between two checks.

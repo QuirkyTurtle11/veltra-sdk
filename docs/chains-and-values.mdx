@@ -1,0 +1,73 @@
+---
+title: "Chains and trade values"
+description: "The 11 chains, what each trade contains, and how to work out profit."
+---
+
+## Choose a chain
+
+Pass `chain`. Solana is the default. An `0x` address looks the same on every EVM chain, so the chain
+always has to be named.
+
+| Chain | `chain` | `amountSol` is in |
+| --- | --- | --- |
+| Solana | `sol` | SOL |
+| Ethereum | `eth` | ETH |
+| Base | `base` | ETH |
+| BSC | `bsc` | BNB |
+| Tron | `tron` | TRX |
+| Hyperliquid | `hyperevm` | HYPE |
+| Monad | `monad` | MON |
+| Robinhood | `robinhood` | ETH |
+| Arc | `arc` | USDC |
+| X Layer | `xlayer` | OKB |
+| MegaETH | `megaeth` | ETH |
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const { trades } = await client.getPage({ address: '0xWALLET_ADDRESS', chain: 'bsc', limit: 20 })
+for (const t of trades) console.log(t.side, t.token, t.amountSol, 'BNB')
+```
+
+## What a trade contains
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `signature` | `string` | transaction hash |
+| `side` | `'buy' \| 'sell'` | |
+| `token` | `string` | symbol. Different tokens can share one |
+| `tokenMint` | `string \| null` | token address. Group by this, not by symbol |
+| `amountSol` | `number \| null` | value in the chain's native token, despite the name |
+| `amount` | `number \| null` | how many tokens moved |
+| `dex` | `string` | where it traded |
+| `blockTime` | `string \| null` | ISO 8601 time |
+
+A trade priced in another token, such as USDT, is converted to the native token at the price of that
+moment. A value that cannot be worked out is `null`, so check for it before adding up.
+
+## Work out net flow per token
+
+```ts
+import { Veltra } from '@veltradata/sdk'
+
+const client = new Veltra({ apiKey: process.env.VELTRA_API_KEY! })
+
+const { trades } = await client.getHistory({ address: 'WALLET_ADDRESS' })
+const net = new Map<string, { token: string; value: number }>()
+
+for (const t of trades) {
+  if (t.amountSol === null) continue
+  const key = t.tokenMint ?? t.token
+  const entry = net.get(key) ?? { token: t.token, value: 0 }
+  entry.value += t.side === 'sell' ? t.amountSol : -t.amountSol
+  net.set(key, entry)
+}
+const ranked = [...net.values()].sort((a, b) => b.value - a.value)
+console.table(ranked.slice(0, 10))
+```
+
+This is money in minus money out. It counts tokens the wallet still holds as a loss. For real profit
+with a cost basis, see the
+[PnL tracker example](https://github.com/QuirkyTurtle11/veltra-examples/tree/main/pnl-tracker).
