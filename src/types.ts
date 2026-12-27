@@ -10,7 +10,10 @@ export interface Trade {
   token: string
   /** Token mint address — a stable per-token key, since symbols can collide. */
   tokenMint: string | null
-  /** SOL value of the trade (native token amount on non-Solana chains), or null if unknown. */
+  /**
+   * Value of the trade in the chain's native token: SOL on Solana, ETH on Ethereum and Base, BNB
+   * on BSC, USDC on Arc. Trades priced in another token are converted. Null if unknown.
+   */
   amountSol: number | null
   /** Token quantity moved, or null if unknown. */
   amount: number | null
@@ -61,7 +64,7 @@ export interface VeltraOptions {
 export interface HistoryOptions {
   /** The wallet address. */
   address: string
-  /** Chain id to query: sol (default), eth, base, bsc, tron, hyperevm, monad or robinhood. */
+  /** Chain id to query: sol (default), eth, base, bsc, tron, hyperevm, monad, robinhood, arc, xlayer or megaeth. */
   chain?: string
   /** Resume a previously interrupted stream/pagination from its last cursor. */
   cursor?: string

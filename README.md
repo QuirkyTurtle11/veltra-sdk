@@ -67,7 +67,7 @@ do {
 
 ### Multichain
 
-Pass `chain` to any history call, using the API's chain ids: `sol` (default), `eth`, `base`, `bsc`, `tron`, `hyperevm`, `monad` or `robinhood`:
+Pass `chain` to any history call, using the API's chain ids: `sol` (default), `eth`, `base`, `bsc`, `tron`, `hyperevm`, `monad`, `robinhood`, `arc`, `xlayer` or `megaeth`:
 
 ```ts
 await client.getHistory({ address: '0x...', chain: 'eth' })
@@ -81,7 +81,7 @@ interface Trade {
   side: 'buy' | 'sell'
   token: string
   tokenMint: string | null // stable per-token key (symbols collide)
-  amountSol: number | null // SOL value (native token amount off Solana)
+  amountSol: number | null // value in the chain's native token (SOL, ETH, BNB...)
   amount: number | null // token quantity
   dex: string
   blockTime: string | null
